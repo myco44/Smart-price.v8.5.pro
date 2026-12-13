@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2a33">
+<title>Smart Price</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e2a33; --ink2:#41585f; --paper:#eef2f3; --card:#ffffff; --line:#d5dee1;
+  --amber:#ffbe3d; --green:#1f8a5b; --red:#c0392b; --teal:#14505f;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#e8f0f2; --ink2:#9db3ba; --paper:#0b1c22; --card:#12303a; --line:#244652; --teal:#7cc3d4; --green:#4fc995; --red:#ff7b6b}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+body{padding-top:var(--safe-t);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.hide{display:none!important}
+
+#auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px 22px;max-width:520px;margin:0 auto}
+.logo{width:84px;height:84px;border-radius:20px;display:block;margin-bottom:16px;object-fit:cover}
+.brand{font-weight:800;font-size:40px;letter-spacing:-1.5px;line-height:1;margin:0 0 6px}
+.brand span{background:var(--amber);color:#0e2a33;padding:0 10px 0 18px;margin-left:4px;display:inline-block;clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%)}
+.sub{color:var(--ink2);margin:0 0 26px}
+.field{display:block;margin-bottom:14px}
+.field b{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.field input,.field select{width:100%;padding:14px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-size:18px}
+.field input:focus,.field select:focus{border-color:var(--teal);outline:none}
+.check{display:flex;gap:10px;align-items:center;margin:4px 0 14px;font-weight:600}
+.check input{width:22px;height:22px}
+.btn{width:100%;padding:15px;border:0;border-radius:10px;background:var(--ink);color:var(--paper);font-weight:700;font-size:17px;display:block}
+.btn.amber{background:var(--amber);color:#0e2a33}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.small{width:auto;padding:9px 14px;font-size:14px;border-radius:8px}
+.btn:disabled{opacity:.5}
+.err{color:var(--red);min-height:22px;margin:8px 0;font-size:15px}
+.note{color:var(--ink2);font-size:14px;margin-top:14px}
+.link{background:none;border:0;color:var(--teal);text-decoration:underline;padding:8px 0;font-size:15px}
+.stack{display:grid;gap:12px}
+
+header{position:sticky;top:var(--safe-t);z-index:5;background:var(--paper);padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+header .l{display:flex;align-items:center;gap:10px}
+header img{width:34px;height:34px;border-radius:8px;object-fit:cover}
+header h1{margin:0;font-size:21px;font-weight:800;letter-spacing:-.5px}
+header small{color:var(--ink2);display:block;font-weight:400;font-size:13px}
+main{padding:14px 14px calc(96px + var(--safe-b))}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe-b);z-index:6}
+nav button{flex:1;padding:14px 2px;border:0;background:none;font-size:12.5px;font-weight:600;color:var(--ink2);border-top:3px solid transparent}
+nav button.on{color:var(--ink);border-top-color:var(--amber)}
+
+.bar{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.bar.warn{border-color:var(--red)}
+.search{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;padding:0;display:block;width:100%}
+.prod.out{opacity:.55}
+.prod img,.ph{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--line)}
+.prod .in{padding:10px 10px 12px}
+.prod .nm{font-weight:600;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prod .left{font-size:13px;color:var(--ink2);margin-top:6px}
+.tag{display:inline-block;background:var(--amber);color:#0e2a33;font-weight:800;padding:3px 10px 3px 16px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
+.row{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;width:100%;text-align:left}
+.row img,.row .ph{width:64px;height:64px;border-radius:8px;object-fit:cover;background:var(--line);flex:none}
+.row .grow{flex:1;min-width:0}
+.row .t{font-weight:600}
+.row .s,.s{color:var(--ink2);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .l{color:var(--ink2);font-size:13px}
+.stat .v{font-size:20px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
+.pos{color:var(--green)} .neg{color:var(--red)} .wait{color:var(--teal)}
+h2{font-size:18px;margin:18px 0 10px}
+.badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--line)}
+.badge.active,.badge.ok{background:var(--green);color:#fff}
+.badge.pending{background:var(--amber);color:#0e2a33}
+.badge.suspended,.badge.no{background:var(--red);color:#fff}
+.empty{text-align:center;color:var(--ink2);padding:36px 12px}
+.actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:10px 4px;border-radius:8px;font-weight:600;font-size:14px;color:var(--ink2)}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.chips{display:flex;gap:8px;margin-bottom:12px}
+.chip{flex:1;padding:12px 0;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:16px}
+.chip.on{background:var(--amber);border-color:var(--amber);color:#0e2a33}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:block;width:100%;text-align:left}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.mini div{background:var(--paper);border-radius:8px;padding:8px;font-size:13px;color:var(--ink2)}
+.mini b{display:block;color:var(--ink);font-size:16px}
+.orow{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.orow .check{margin:0}
+.orow .oq{width:92px;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
+.orow .oq:disabled{opacity:.4}
+.orow .s{grid-column:1/3}
+
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(20px + var(--safe-b))}
+.sheet h3{margin:0 0 14px;font-size:20px}
+.preview{width:100%;aspect-ratio:4/3;border-radius:12px;background:var(--line);object-fit:cover;display:block;margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.qty{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}
+.qty button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:26px;font-weight:700}
+.qty span{font-size:32px;font-weight:800;min-width:54px;text-align:center}
+#toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:10px;z-index:30;font-weight:600;max-width:92%;text-align:center}
+@media(max-width:420px){nav button{font-size:11px;padding:14px 0}}
+.cupw{display:flex;justify-content:center;margin:6px 0}
+.cup{width:170px;height:170px;overflow:visible;flex:none}
+.cup.mini{width:58px;height:58px}
+.wv1{animation:wv 3.2s linear infinite}
+.wv2{animation:wv 5s linear infinite reverse}
+@keyframes wv{to{transform:translateX(-50px)}}
+@keyframes rise{from{transform:translateY(90px)}}
+.liq{animation:rise 1.8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+.spk{transform-box:fill-box;transform-origin:center;animation:tw 1.7s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 3px var(--gc))}50%{filter:drop-shadow(0 0 14px var(--gc))}}
+@keyframes bob{50%{translate:0 -7px}}
+.cup.hot{animation:glow 1.3s ease-in-out infinite}
+.cup.win{animation:glow 1s ease-in-out infinite,bob 1.8s ease-in-out infinite}
+.win-banner{background:linear-gradient(135deg,#ffd23d,#ff9d2e);color:#0e2a33;border-radius:14px;padding:14px;text-align:center;margin-bottom:12px;font-weight:800;font-size:18px}
+.stage{font-weight:800;font-size:20px;text-align:center;margin:4px 0 2px}
+a.btn{text-decoration:none;text-align:center}
+</style>
+</head>
+<body>
+
+<section id="auth"><p class="sub">Inapakia...</p></section>
+
+<div id="appwrap" class="hide">
+  <header>
+    <div class="l"><img src="logo.png" alt="" onerror="this.remove()"><h1 id="hTitle">Smart Price</h1></div>
+    <div style="text-align:right"><small id="hWho"></small><button class="link" id="lockBtn" style="padding:0">Toka</button></div>
+  </header>
+  <main id="view"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="modal" class="hide"></div>
+<div id="toast" class="hide"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection, query, where, onSnapshot,
+  writeBatch, addDoc, updateDoc, increment, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDixMb16nHmZU7WF-j69xOeDp0JZnJM-v4",
+  authDomain: "smart-price-ef33d.firebaseapp.com",
+  projectId: "smart-price-ef33d",
+  storageBucket: "smart-price-ef33d.firebasestorage.app",
+  messagingSenderId: "425350295347",
+  appId: "1:425350295347:web:11aa2c0158ff19700b5846",
+  measurementId: "G-W0NHBL0ZWG"
+};
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb);
+const db = getFirestore(fb);
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tzs = n => Math.round(Number(n || 0)).toLocaleString("en-US") + " TSh";
+const norm = s => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
+const when = s => (s.createdAt?.toDate ? s.createdAt.toDate() : new Date());
+const fmtDate = d => d.toLocaleString("sw-TZ", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const sgn = n => (n >= 0 ? "pos" : "neg");
+const keyOf = (o, p) => o + "_" + p;
+const sum = (arr, f) => arr.reduce((n, x) => n + f(x), 0);
+const telBtn = ph => `<a class="btn amber small" href="tel:${esc(String(ph || "").replace(/[^\d+]/g, ""))}">📞 Piga simu</a>`;
+const MONTHS = ["Januari","Februari","Machi","Aprili","Mei","Juni","Julai","Agosti","Septemba","Oktoba","Novemba","Desemba"];
+const codeOf = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const lastCode = () => { try { return localStorage.getItem("sp_code") || ""; } catch { return ""; } };
+const saveCode = c => { try { localStorage.setItem("sp_code", c); } catch {} };
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.remove("hide"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.add("hide"),3600); }
+function errText(e){
+  const c = e?.code || "";
+  if (c.includes("configuration-not-found") || c.includes("operation-not-allowed")) return "Washa Email/Password kwenye Firebase: Authentication, Sign-in method, Email/Password, Enable.";
+  if (c.includes("email-already-in-use")) return "Jina hili limeshatumika kwenye biashara hii. Tumia jina lingine (mfano ongeza jina la pili).";
+  if (c.includes("invalid-credential") || c.includes("user-not-found") || c.includes("wrong-password")) return "Jina, PIN au msimbo wa biashara si sahihi.";
+  if (c.includes("weak-password")) return "PIN ni fupi sana.";
+  if (c.includes("too-many-requests")) return "Umejaribu mara nyingi. Subiri kidogo kisha ujaribu tena.";
+  if (c.includes("unauthorized-domain")) return "Domain hii haijaruhusiwa. Iweke kwenye Authentication, Settings, Authorized domains.";
+  if (c.includes("permission-denied")) return "Huna ruhusa ya kufanya hili (au rules hazijawekwa vizuri).";
+  if (c.includes("network") || c.includes("unavailable")) return "Hakuna mtandao. Angalia intaneti yako.";
+  return "Hitilafu: " + (e?.message || c || "jaribu tena");
+}
+async function compress(file){
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 640 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.7);
+}
+const img = (src, cls="") => src ? `<img ${cls ? `class="${cls}"` : ""} src="${esc(src)}" alt="" loading="lazy">` : `<div class="${cls || "ph"} ph"></div>`;
+
+/* ---------- notifications ---------- */
+let swReg = null;
+(async () => { try { if ("serviceWorker" in navigator) swReg = await navigator.serviceWorker.register("sw.js"); } catch {} })();
+function beep(){
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+    o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = 0.15;
+    o.start(); o.stop(a.currentTime + 0.18);
+  } catch {}
+}
+function fanfare(){
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    [523,659,784,1047,784,1047,1319].forEach((f,i) => {
+      const o = a.createOscillator(), g = a.createGain(); o.type = "triangle"; o.frequency.value = f;
+      o.connect(g); g.connect(a.destination);
+      const t = a.currentTime + i * 0.16; g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.start(t); o.stop(t + 0.32);
+    });
+    navigator.vibrate?.([300,100,300,100,600]);
+  } catch {}
+}
+async function notify(title, body){
+  toast(title + ": " + body); beep(); try { navigator.vibrate?.([200, 100, 200]); } catch {}
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      if (swReg) await swReg.showNotification(title, { body, icon: "logo.png" });
+      else new Notification(title, { body, icon: "logo.png" });
+    } catch {}
+  }
+}
+
+/* ---------- state ---------- */
+const S = { uid:null, me:null, products:[], stock:[], stockMap:{}, offices:[], purchases:[], sales:[], users:[],
+  agg:{}, bought:{}, sold:{}, goal:null, scores:[], boss:null, wq:"", more:{}, openM:{}, tab:"", seg:"buy", q:"", look:{ officeId:"", q:"" }, unsub:[] };
+let registering = false;
+const isBoss = () => S.me?.role === "boss";
+const prodById = id => S.products.find(p => p.id === id);
+const stockQty = (o, p) => S.stockMap[keyOf(o, p)]?.qty ?? 0;
+const hasStockDoc = (o, p) => !!S.stockMap[keyOf(o, p)];
+const byNew = (a, b) => when(b) - when(a);
+const byOld = (a, b) => when(a) - when(b);
+
+/* ---------- auth screens ---------- */
+const authEl = $("#auth");
+const brand = '<img class="logo" src="logo.png" alt="" onerror="this.remove()"><h1 class="brand">Smart<span>Price</span></h1>';
+function showAuth(html){ $("#appwrap").classList.add("hide"); authEl.classList.remove("hide"); authEl.innerHTML = brand + html; }
+const slug = n => norm(n).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "");
+const emailOf = (n, c) => slug(n) + "-" + codeOf(c).toLowerCase() + "@smartprice.app";
+const pwOf = p => "sp-" + p;
+
+function authHome(msg=""){
+  showAuth(`
+    <p class="sub">Programu ya biashara kwa boss na wafanyakazi.</p>
+    <div class="stack">
+      <button class="btn amber" id="su">Jisajili (mara ya kwanza)</button>
+      <button class="btn ghost" id="li">Ingia</button>
+    </div>
+    <div class="err">${esc(msg)}</div>
+    <p class="note">Boss anatengeneza msimbo wa biashara yake. Wafanyakazi wanajisajili kwa msimbo huo. Baada ya hapo unaingia kwa jina, PIN na msimbo.</p>`);
+  $("#su").onclick = () => authSignup();
+  $("#li").onclick = () => authLogin();
+}
+function authSignup(msg=""){
+  showAuth(`
+    <p class="sub">Jisajili kwa jina, namba ya simu na PIN.</p>
+    <form id="f">
+      <label class="field"><b>Jina lako</b><input id="nm" autocomplete="off" maxlength="39" required></label>
+      <label class="field"><b>Namba ya simu</b><input id="ph" type="tel" inputmode="tel" placeholder="0712 345 678" required></label>
+      <label class="field"><b>PIN (angalau 4)</b><input id="pn" type="password" autocomplete="new-password" minlength="4" maxlength="20" required></label>
+      <label class="field"><b>Rudia PIN</b><input id="pn2" type="password" autocomplete="new-password" minlength="4" maxlength="20" required></label>
+      <label class="check"><input type="checkbox" id="isb"> Mimi ni boss (ninaanzisha biashara yangu)</label>
+      <label class="field"><b id="cl">Msimbo wa biashara ya boss wako</b><input id="cd" autocomplete="off" maxlength="12" placeholder="mfano KAVISHE1" value="" required></label>
+      <div class="err" id="e">${esc(msg)}</div>
+      <button class="btn amber" id="go">Jisajili</button>
+    </form>
+    <button class="link" id="back">Rudi</button>`);
+  $("#back").onclick = () => authHome();
+  $("#isb").onchange = () => { $("#cl").textContent = $("#isb").checked
+    ? "Tengeneza msimbo wa biashara yako (herufi/namba 4 hadi 12). Wafanyakazi wako watautumia kujisajili"
+    : "Msimbo wa biashara ya boss wako"; };
+  $("#f").onsubmit = async ev => {
+    ev.preventDefault();
+    const name = $("#nm").value.trim().replace(/\s+/g, " "), phone = $("#ph").value.trim(), pin = $("#pn").value;
+    const isb = $("#isb").checked, code = codeOf($("#cd").value);
+    const err = m => { $("#e").textContent = m; };
+    if (name.length < 2 || slug(name).length < 2) return err("Andika jina kwa herufi au namba (angalau 2).");
+    if (phone.replace(/\D/g, "").length < 9) return err("Namba ya simu si sahihi.");
+    if (pin.length < 4) return err("PIN iwe angalau 4.");
+    if (pin !== $("#pn2").value) return err("PIN hazifanani.");
+    if (code.length < 4) return err("Msimbo wa biashara uwe na herufi/namba 4 hadi 12.");
+    $("#go").disabled = true; registering = true;
+    try {
+      await createUserWithEmailAndPassword(auth, emailOf(name, code), pwOf(pin));
+      S.uid = auth.currentUser.uid;
+      saveCode(code);
+      await register(name, phone, code, isb);
+    } catch(e){
+      registering = false;
+      $("#e").textContent = errText(e); $("#go").disabled = false;
+    }
+  };
+}
+async function register(name, phone, code, asBoss){
+  try {
+    const bref = doc(db, "businesses", code);
+    const b = writeBatch(db);
+    if (asBoss) {
+      b.set(bref, { bossUid: S.uid, createdAt: serverTimestamp() });
+      b.set(doc(db, "users", S.uid), { name, phone, role: "boss", status: "active", code, bossId: S.uid, createdAt: serverTimestamp() });
+    } else {
+      const biz = await getDoc(bref);
+      if (!biz.exists()) throw { code: "app/no-biz" };
+      b.set(doc(db, "users", S.uid), { name, phone, role: "worker", status: "pending", code, bossId: biz.data().bossUid, createdAt: serverTimestamp() });
+    }
+    await b.commit();
+    registering = false; await enter();
+  } catch(e){
+    try { await auth.currentUser.delete(); } catch { try { await signOut(auth); } catch {} }
+    registering = false;
+    let m = errText(e);
+    if (e?.code === "app/no-biz") m = "Msimbo wa biashara si sahihi. Muulize boss wako msimbo sahihi.";
+    else if (asBoss && (e?.code || "").includes("permission-denied")) m = "Msimbo huu umeshatumika. Chagua msimbo mwingine.";
+    authSignup(m);
+  }
+}
+function authLogin(msg=""){
+  showAuth(`
+    <p class="sub">Ingia kwa jina, PIN na msimbo wa biashara.</p>
+    <form id="f">
+      <label class="field"><b>Msimbo wa biashara</b><input id="cd" autocomplete="off" maxlength="12" value="${esc(lastCode())}" required></label>
+      <label class="field"><b>Jina lako</b><input id="nm" autocomplete="username" required></label>
+      <label class="field"><b>PIN</b><input id="pn" type="password" autocomplete="current-password" required></label>
+      <div class="err" id="e">${esc(msg)}</div>
+      <button class="btn amber" id="go">Ingia</button>
+    </form>
+    <button class="link" id="back">Rudi</button>`);
+  $("#back").onclick = () => authHome();
+  $("#f").onsubmit = async ev => {
+    ev.preventDefault(); $("#go").disabled = true;
+    try { saveCode(codeOf($("#cd").value)); await signInWithEmailAndPassword(auth, emailOf($("#nm").value, $("#cd").value), pwOf($("#pn").value)); }
+    catch(e){ $("#e").textContent = errText(e); $("#go").disabled = false; }
+  };
+}
+function authWait(kind){
+  const text = kind === "pending"
+    ? "Umejisajili. Subiri boss akuidhinishe na akupe ofisi kisha uingie."
+    : "Akaunti yako imesitishwa na boss. Mwone boss.";
+  showAuth(`<p class="sub">${text}</p>
+    <button class="btn amber" id="re">Angalia tena</button>
+    <button class="link" id="out">Toka</button>`);
+  $("#re").onclick = () => enter();
+  $("#out").onclick = () => signOut(auth);
+}
+
+/* ---------- session flow ---------- */
+onAuthStateChanged(auth, async u => {
+  stopApp();
+  if (!u) { S.uid = null; S.me = null; return authHome(); }
+  S.uid = u.uid;
+  if (registering) return;
+  await enter();
+});
+async function enter(){
+  try {
+    const snap = await getDoc(doc(db, "users", S.uid));
+    if (!snap.exists()) { await signOut(auth); return authHome("Akaunti hii haijakamilika. Jisajili tena."); }
+    S.me = { id: snap.id, ...snap.data() };
+    if (!S.me.bossId) { await signOut(auth); return authHome("Akaunti hii ni ya toleo la zamani. Jisajili upya."); }
+    if (S.me.status !== "active") return authWait(S.me.status);
+    authEl.classList.add("hide"); authEl.innerHTML = ""; $("#appwrap").classList.remove("hide");
+    startApp();
+  } catch(e){ authHome(errText(e)); }
+}
+$("#lockBtn").onclick = () => signOut(auth);
+
+/* ---------- data ---------- */
+function stopApp(){
+  S.unsub.forEach(f => f()); S.unsub = [];
+  S.products = []; S.stock = []; S.stockMap = {}; S.offices = []; S.purchases = []; S.sales = []; S.users = [];
+  S.agg = {}; S.bought = {}; S.sold = {}; S.goal = null; S.scores = []; S.boss = null;
+}
+function recompute(){
+  const agg = {}, bought = {}, sold = {};
+  for (const p of S.purchases) {
+    const a = (agg[p.productId] ||= { qty: 0, spent: 0 }); a.qty += p.qty; a.spent += p.qty * p.buyPrice;
+    const k = keyOf(p.officeId, p.productId); bought[k] = (bought[k] || 0) + p.qty;
+  }
+  for (const s of S.sales) { const k = keyOf(s.officeId, s.productId); sold[k] = (sold[k] || 0) + s.qty; }
+  S.agg = agg; S.bought = bought; S.sold = sold;
+}
+const avg = pid => { const a = S.agg[pid]; return a && a.qty ? a.spent / a.qty : null; };
+
+function startApp(){
+  stopApp(); S.tab = isBoss() ? "dash" : "uza"; S.seg = "buy";
+  const BID = S.me.bossId;
+  const mine = c => query(collection(db, c), where("bossId", "==", BID));
+  let firstP = true, firstS = true;
+  const on = (q, fn) => S.unsub.push(onSnapshot(q, fn, e => toast(errText(e))));
+
+  on(doc(db, "users", S.uid), s => {
+    if (!s.exists()) return;
+    S.me = { id: s.id, ...s.data() };
+    if (S.me.status !== "active") { stopApp(); return authWait(S.me.status); }
+    render();
+  });
+  on(mine("products"), s => {
+    S.products = s.docs.map(d => ({ id: d.id, ...d.data() })).sort(byNew);
+    if (!firstP && !isBoss()) s.docChanges().forEach(c => {
+      if (c.doc.metadata.hasPendingWrites) return;
+      const d = c.doc.data();
+      if (d.officeId !== S.me.officeId) return;
+      if (c.type === "added") notify("Bidhaa mpya", `${d.name} - ${tzs(d.sellPrice)}`);
+      if (c.type === "modified") notify("Bei imebadilika", `${d.name} - ${tzs(d.sellPrice)}`);
+    });
+    firstP = false; render();
+  });
+  on(mine("stock"), s => {
+    S.stock = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    S.stockMap = Object.fromEntries(S.stock.map(x => [x.id, x])); render();
+  });
+  on(mine("offices"), s => {
+    S.offices = s.docs.map(d => ({ id: d.id, ...d.data() })).sort(byOld); render();
+  });
+
+  let firstG = true, firstSc = true; const lastPct = {};
+  on(mine("goals"), s => {
+    const prev = S.goal;
+    S.goal = s.docs.length ? { id: s.docs[0].id, ...s.docs[0].data() } : null;
+    const g = S.goal;
+    if (!firstG && g && g.enabled) {
+      if (g.winnerUid && (!prev || prev.round !== g.round || !prev.winnerUid)) {
+        fanfare(); notify("🏆 Tuna mshindi!", `${g.winnerName}${g.winnerOffice ? " (" + g.winnerOffice + ")" : ""} amefikia 100% na kushinda: ${g.prize}`);
+      } else if (!g.winnerUid && (!prev || prev.round !== g.round || !prev.enabled) && !isBoss()) {
+        notify("🎁 Shindano jipya", `${g.prize} - lengo la faida ${tzs(g.target)}`);
+      }
+    }
+    if (!s.metadata.fromCache) firstG = false;
+    render();
+  });
+  on(mine("scores"), s => {
+    S.scores = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    const g = S.goal;
+    s.docs.forEach(d => {
+      const x = d.data();
+      const p = g && g.target && x.round === g.round ? x.profit / g.target * 100 : 0;
+      const was = lastPct[x.workerUid] || 0; lastPct[x.workerUid] = p;
+      if (firstSc || p >= 100 || !g || !g.enabled) return;
+      const hit = [90, 75, 50].find(m => was < m && p >= m);
+      if (!hit) return;
+      if (x.workerUid === S.uid) notify("🔥 Umefika " + hit + "%", "Endelea! Zawadi iko karibu.");
+      else if (hit === 90 || isBoss()) notify("⚡ " + x.workerName + " amefika " + hit + "%", hit === 90 ? "Kimbiza, anakaribia kushinda!" : "Anapanda kwenye shindano.");
+    });
+    if (!s.metadata.fromCache) firstSc = false;
+    render();
+  });
+  if (isBoss()) {
+    on(mine("purchases"), s => {
+      S.purchases = s.docs.map(d => ({ id: d.id, ...d.data() })).sort(byNew); recompute(); render();
+    });
+    on(mine("users"), s => { S.users = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
+    on(mine("sales"), s => {
+      S.sales = s.docs.map(d => ({ id: d.id, ...d.data() })).sort(byNew); recompute();
+      if (!firstS) s.docChanges().forEach(c => {
+        if (c.type !== "added" || c.doc.metadata.hasPendingWrites) return;
+        const d = c.doc.data();
+        notify("Mauzo mapya", `${d.workerName} (${d.officeName}) ameuza ${d.productName} × ${d.qty}, ${tzs(d.total)}`);
+      });
+      firstS = false; render();
+    });
+  } else {
+    on(doc(db, "users", BID), s => { S.boss = s.exists() ? { id: s.id, ...s.data() } : null; render(); });
+    on(query(collection(db, "sales"), where("bossId", "==", BID), where("workerUid", "==", S.uid)),
+       s => { S.sales = s.docs.map(d => ({ id: d.id, ...d.data() })).sort(byNew); render(); });
+  }
+  $("#nav").dataset.sig = "";
+  $("#nav").onclick = e => { const t = e.target.closest("button"); if (t) { S.tab = t.dataset.t; render(); window.scrollTo(0,0); } };
+  render();
+}
+
+/* ---------- stats ---------- */
+function stats(list){
+  let count = 0, qty = 0, total = 0, profit = 0;
+  for (const s of list) {
+    count++; qty += s.qty; total += s.total;
+    if (typeof s.profit === "number") profit += s.profit; else { const c = avg(s.productId); if (c != null) profit += (s.price - c) * s.qty; }
+  }
+  return { count, qty, total, profit };
+}
+function money(){
+  const st = stats(S.sales);
+  const invested = sum(S.purchases, p => p.qty * p.buyPrice);
+  let pending = 0;
+  for (const x of S.stock) {
+    const p = prodById(x.productId), c = avg(x.productId);
+    if (p && c != null) pending += x.qty * (p.sellPrice - c);
+  }
+  return { invested, realized: st.profit, pending, revenue: st.total };
+}
+const startOfDay = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const today = list => list.filter(s => when(s) >= startOfDay());
+const stat = (l, v, c="") => `<div class="stat"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`;
+const saleRow = (s, showWho, canDel) => { const p = prodById(s.productId); return `
+  <div class="row">${img(p?.photo, "ph")}<div class="grow">
+    <div class="t">${esc(p?.name || s.productName)} × ${s.qty}</div>
+    <div class="s">${tzs(s.price)} kwa kipande</div>
+    <div class="s">${fmtDate(when(s))} · ${esc(s.workerName)} · ${esc(S.offices.find(o => o.id === s.officeId)?.name || s.officeName || "")}</div>
+    ${canDel ? `<button class="link" data-del="${s.id}" style="padding:4px 0;color:var(--red)">Futa</button>` : ""}
+  </div><span class="tag">${tzs(s.total)}</span></div>`; };
+
+/* ---------- render ---------- */
+function render(){
+  if (!S.me || S.me.status !== "active" || $("#appwrap").classList.contains("hide")) return;
+  const ae = document.activeElement, aid = ae && ae.tagName === "INPUT" && !ae.closest("#modal") ? ae.id : "";
+  const pos = aid ? ae.selectionStart : 0;
+  $("#hWho").textContent = S.me.name + (isBoss() ? " · Boss" : S.me.officeName ? " · " + S.me.officeName : "");
+  const tabs = isBoss()
+    ? [["dash","Dashibodi"],["bidhaa","Bidhaa"],["ofisi","Ofisi"],["watu","Watu"],["zawadi","Zawadi"],["ripoti","Ripoti"]]
+    : [["uza","Uza"],["tafuta","Ofisi zingine"],...(S.goal?.enabled ? [["zawadi","Zawadi"]] : []),["mimi","Wasifu"]];
+  const sig = tabs.map(t => t[0]).join();
+  if ($("#nav").dataset.sig !== sig) { $("#nav").innerHTML = tabs.map(([k,l]) => `<button data-t="${k}">${l}</button>`).join(""); $("#nav").dataset.sig = sig; }
+  if (!tabs.some(t => t[0] === S.tab)) S.tab = tabs[0][0];
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === S.tab));
+  const titles = { dash:"Dashibodi", bidhaa:"Bidhaa", ofisi:"Ofisi", watu:"Wafanyakazi", ripoti:"Ripoti",
+                   uza:"Uza", tafuta:"Ofisi zingine", mimi:"Wasifu wangu", zawadi:"Zawadi" };
+  $("#hTitle").textContent = titles[S.tab];
+  const v = $("#view");
+  ({ dash:viewDash, bidhaa:viewProducts, ofisi:viewOffices, watu:viewWorkers, ripoti:viewReports,
+     uza:viewSell, tafuta:viewLookup, mimi:viewProfile, zawadi:viewPrize })[S.tab](v);
+  if (aid && $("#" + aid)) { const el = $("#" + aid); el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
+}
+function notifyBar(){
+  if (!("Notification" in window) || Notification.permission !== "default") return "";
+  return `<div class="bar"><span>Washa arifa upate taarifa papo hapo.</span><button class="btn amber small" id="nt">Washa</button></div>`;
+}
+function bindNotify(v){
+  const b = v.querySelector("#nt"); if (!b) return;
+  b.onclick = async () => { try { await Notification.requestPermission(); } catch {} render(); };
+}
+
+/* ---- boss: dashboard ---- */
+function viewDash(v){
+  const m = money(), t = stats(today(S.sales));
+  const low = S.stock.filter(x => x.qty <= 3 && prodById(x.productId)).sort((a,b) => a.qty - b.qty).slice(0, 12);
+  const offs = S.offices.map(o => {
+    const ss = S.sales.filter(s => s.officeId === o.id), st = stats(ss);
+    return { o, bought: sum(S.purchases.filter(p => p.officeId === o.id), p => p.qty), sold: st.qty,
+             left: sum(S.stock.filter(x => x.officeId === o.id), x => x.qty), rev: st.total, profit: st.profit,
+             todayRev: stats(today(ss)).total,
+             staff: S.users.filter(u => u.role === "worker" && u.status === "active" && u.officeId === o.id).length };
+  });
+  const pend = S.users.filter(u => u.role === "worker" && u.status === "pending").length;
+  v.innerHTML = notifyBar() +
+    (pend ? `<div class="bar warn"><span>Wafanyakazi ${pend} wanasubiri idhini yako.</span><button class="btn amber small" data-go="watu">Angalia</button></div>` : "") +
+    `<div class="stats">
+      ${stat("Mauzo ya leo", tzs(t.total))}
+      ${stat("Faida ya leo", tzs(t.profit), sgn(t.profit))}
+      ${stat("Faida iliyopatikana", tzs(m.realized), sgn(m.realized))}
+      ${stat("Faida inayosubiriwa", tzs(m.pending), "wait")}
+      ${stat("Pesa iliyonunulia bidhaa", tzs(m.invested))}
+      ${stat("Mauzo yote", tzs(m.revenue))}
+    </div>
+    <h2>Ofisi zote</h2>` +
+    (offs.length ? offs.map(x => `<button class="card" data-o="${x.o.id}">
+        <div class="top"><b>${esc(x.o.name)}</b><span class="s">Wafanyakazi: ${x.staff}</span></div>
+        <div class="s">Mauzo ya leo: ${tzs(x.todayRev)} · Faida: <span class="${sgn(x.profit)}">${tzs(x.profit)}</span></div>
+        <div class="mini"><div><b>${x.bought}</b>Zilizowekwa</div><div><b>${x.sold}</b>Zilizouzwa</div><div><b>${x.left}</b>Zilizobaki</div></div></button>`).join("")
+      : `<div class="empty">Bado hakuna ofisi. Nenda kwenye Ofisi uongeze ya kwanza.</div>`) +
+    `<h2>Zinazoisha (3 au pungufu)</h2>` +
+    (low.length ? low.map(x => `<div class="row"><div class="grow"><div class="t">${esc(prodById(x.productId).name)}</div>
+        <div class="s">${esc(x.officeName)}</div></div><span class="badge ${x.qty ? "pending" : "no"}">${x.qty ? "Zimebaki " + x.qty : "Imeisha"}</span></div>`).join("")
+      : `<div class="empty">Hakuna bidhaa inayoisha.</div>`) +
+    `<h2>Mauzo ya hivi karibuni</h2>` +
+    (S.sales.length ? S.sales.slice(0, 8).map(s => saleRow(s, true, false)).join("") : `<div class="empty">Hakuna mauzo bado.</div>`);
+  bindNotify(v);
+  v.onclick = e => {
+    const g = e.target.closest("[data-go]"); if (g) { S.tab = g.dataset.go; return render(); }
+    const o = e.target.closest("[data-o]"); if (o) officeModal(S.offices.find(x => x.id === o.dataset.o));
+  };
+}
+
+/* ---- boss: products ---- */
+function viewProducts(v){
+  v.innerHTML = `<button class="btn amber" id="add" style="margin-bottom:14px">Ongeza bidhaa</button>` +
+    (S.products.length ? S.products.map(p => {
+      const c = avg(p.id), left = stockQty(p.officeId, p.id);
+      const gain = c != null ? p.sellPrice - c : null;
+      return `<button class="row" data-p="${p.id}">${img(p.photo, "ph")}
+        <div class="grow"><div class="t">${esc(p.name)}</div>
+        <div class="s">Ofisi: <b>${esc(p.officeName || "-")}</b> · Zilizobaki: ${left}</div>
+        <div class="s">Kununua (wastani): ${c != null ? tzs(c) : "-"} · Kuuza: ${tzs(p.sellPrice)}</div>
+        ${gain != null ? `<div class="s ${sgn(gain)}">Faida kwa kipande: ${tzs(gain)}</div>` : ""}</div></button>`;
+    }).join("") : `<div class="empty">Bado hakuna bidhaa.</div>`);
+  $("#add").onclick = () => productModal();
+  v.onclick = e => { const b = e.target.closest("[data-p]"); if (b) productModal(prodById(b.dataset.p)); };
+}
+
+/* ---- boss: offices ---- */
+const SH = [["none","Imefichwa"],["office","Ofisi tu"],["products","Ofisi + bidhaa"]];
+function viewOffices(v){
+  v.innerHTML = `<button class="btn amber" id="addo" style="margin-bottom:10px">Ongeza ofisi</button>` +
+    (S.offices.length ? `<div class="bar" style="display:block"><div class="s" style="margin-bottom:8px">Wafanyakazi waone ofisi zingine? Weka kwa ofisi zote mara moja:</div>
+      <div class="actions" style="margin:0">${SH.map(([k,l]) => `<button class="btn ghost small" data-all="${k}">${l}</button>`).join("")}</div></div>` : "") +
+    (S.offices.length ? S.offices.map(o => {
+      const staff = S.users.filter(u => u.role === "worker" && u.officeId === o.id && u.status === "active");
+      const left = sum(S.stock.filter(x => x.officeId === o.id), x => x.qty), sh = o.share || "none";
+      return `<div class="card"><div data-o="${o.id}" style="cursor:pointer"><div class="top"><b>${esc(o.name)}</b><span class="badge ok">Zilizobaki ${left}</span></div>
+        <div class="s">Wafanyakazi: ${staff.length ? staff.map(u => esc(u.name)).join(", ") : "hakuna bado"}</div></div>
+        <div class="s" style="margin:10px 0 6px">Wafanyakazi wa ofisi zingine wanaona:</div>
+        <div class="seg" style="margin:0">${SH.map(([k,l]) => `<button data-sh="${o.id}|${k}" class="${sh === k ? "on" : ""}">${l}</button>`).join("")}</div></div>`;
+    }).join("") : `<div class="empty">Bado hakuna ofisi. Ongeza ya kwanza, kisha uweke bidhaa na wafanyakazi.</div>`);
+  $("#addo").onclick = () => officeFormModal();
+  v.onclick = async e => {
+    const h = e.target.closest("[data-sh]"), a = e.target.closest("[data-all]");
+    try {
+      if (h) { const [id, k] = h.dataset.sh.split("|"); await updateDoc(doc(db, "offices", id), { share: k }); return; }
+      if (a) { const b = writeBatch(db); S.offices.forEach(o => b.update(doc(db, "offices", o.id), { share: a.dataset.all })); await b.commit(); toast("Imehifadhiwa"); return; }
+    } catch(err){ toast(errText(err)); return; }
+    const o = e.target.closest("[data-o]"); if (o) officeModal(S.offices.find(x => x.id === o.dataset.o));
+  };
+}
+
+/* ---- boss: workers ---- */
+function viewWorkers(v){
+  const q = norm(S.wq), ws = S.users.filter(u => u.role === "worker" && (!q || norm(u.name + " " + u.phone + " " + (u.officeName || "")).includes(q)));
+  const label = { active:"Anaruhusiwa", pending:"Anasubiri", suspended:"Amesitishwa" };
+  v.innerHTML = `<div class="bar"><span>Msimbo wa biashara yako (wape wafanyakazi wajisajili nao): <b>${esc(S.me.code || "")}</b></span></div>` +
+  `<input class="search" id="wq" placeholder="Tafuta mfanyakazi (jina, simu, ofisi)" value="${esc(S.wq)}">` +
+  (ws.length ? ws.map(u => {
+    const st = stats(S.sales.filter(s => s.workerUid === u.id));
+    return `<div class="row" style="display:block">
+      <div style="display:flex;justify-content:space-between;gap:8px"><div class="t">${esc(u.name)}</div><span class="badge ${u.status}">${label[u.status] || u.status}</span></div>
+      <div class="s">${esc(u.phone)} · Ofisi: ${esc(u.officeName || "haijapewa")} · Mauzo: ${tzs(st.total)}</div>
+      <div class="actions">
+        <button class="btn ghost small" data-w="${u.id}">Angalia kazi</button>
+        ${u.phone ? telBtn(u.phone) : ""}
+        <button class="btn amber small" data-as="${u.id}">${u.status === "active" ? "Badili ofisi" : u.status === "pending" ? "Idhinisha" : "Rudisha"}</button>
+        ${u.status === "active" ? `<button class="btn ghost small" data-sus="${u.id}">Sitisha</button>` : ""}
+      </div></div>`;
+  }).join("") : `<div class="empty">Hakuna mfanyakazi bado. Wanapojisajili wataonekana hapa wakisubiri idhini yako.</div>`);
+  $("#wq").oninput = e => { S.wq = e.target.value; render(); };
+  v.onclick = async e => {
+    const w = e.target.closest("[data-w]"), a = e.target.closest("[data-as]"), s = e.target.closest("[data-sus]");
+    if (w) return workerModal(S.users.find(u => u.id === w.dataset.w));
+    if (a) return assignModal(S.users.find(u => u.id === a.dataset.as));
+    if (s) { try { await updateDoc(doc(db, "users", s.dataset.sus), { status: "suspended" }); toast("Amesitishwa"); } catch(err){ toast(errText(err)); } }
+  };
+}
+
+/* ---- sales: week + more ---- */
+const weekStart = () => { const d = startOfDay(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+function salesPanel(list, canDel){
+  const ws = weekStart(), wk = list.filter(s => when(s) >= ws), st = stats(wk);
+  let h = `<div class="bar"><span>Wiki hii (kuanzia Jumatatu): mauzo ${st.count}</span><b>${tzs(st.total)}</b></div>` +
+    (wk.length ? wk.slice(0, 300).map(s => saleRow(s, true, canDel)).join("") : `<div class="empty">Hakuna mauzo wiki hii.</div>`);
+  h += `<button class="btn ghost" data-more="1" style="margin:10px 0">${S.more.all ? "Ficha mauzo ya zamani" : "More: mwezi, miaka na mauzo yote"}</button>`;
+  return h + (S.more.all ? salesArchive(list, canDel) : "");
+}
+function salesArchive(list, canDel){
+  const ys = {};
+  for (const s of list) { const d = when(s), y = d.getFullYear(), m = d.getMonth(); ((ys[y] ||= {})[m] ||= []).push(s); }
+  if (!list.length) return `<div class="empty">Hakuna mauzo bado.</div>`;
+  return Object.keys(ys).sort((a, b) => b - a).map(y => {
+    const yt = stats(Object.values(ys[y]).flat());
+    return `<h2>${y} · ${tzs(yt.total)}</h2>` + Object.keys(ys[y]).sort((a, b) => b - a).map(m => {
+      const arr = ys[y][m], mt = stats(arr), k = y + "-" + m, open = !!S.openM[k];
+      return `<button class="card" data-m="${k}"><div class="top"><b>${MONTHS[m]} ${y}</b><span class="tag">${tzs(mt.total)}</span></div>
+        <div class="s">Mauzo ${mt.count}${isBoss() ? " · Faida " + tzs(mt.profit) : ""} ${open ? "▲" : "▼"}</div></button>` +
+        (open ? arr.map(s => saleRow(s, true, canDel)).join("") : "");
+    }).join("");
+  }).join("");
+}
+function salesClick(e){
+  const m = e.target.closest("[data-m]"), a = e.target.closest("[data-more]");
+  if (a) { S.more.all = !S.more.all; render(); return true; }
+  if (m) { S.openM[m.dataset.m] = !S.openM[m.dataset.m]; render(); return true; }
+  return false;
+}
+
+/* ---- boss: reports ---- */
+function viewReports(v){
+  let body = "";
+  if (S.seg === "buy") {
+    body = S.purchases.length ? S.purchases.map(p => `
+      <div class="row"><div class="grow"><div class="t">${esc(p.productName)} × ${p.qty} → ${esc(p.officeName)}</div>
+        <div class="s">${fmtDate(when(p))} · Kununua ${tzs(p.buyPrice)} kwa kipande${p.markup ? " · +" + p.markup + "%" : ""}</div>
+        <div class="s">Kuuza ${tzs(p.sellPrice)} · Faida inayotarajiwa ${tzs((p.sellPrice - p.buyPrice) * p.qty)}</div></div>
+        <span class="tag">${tzs(p.qty * p.buyPrice)}</span></div>`).join("")
+      : `<div class="empty">Bado hakuna bidhaa zilizowekwa.</div>`;
+  } else {
+    const t = stats(today(S.sales)), a = stats(S.sales);
+    body = `<div class="stats">${stat("Mauzo ya leo", tzs(t.total))}${stat("Faida ya leo", tzs(t.profit), sgn(t.profit))}
+      ${stat("Mauzo yote", tzs(a.total))}${stat("Faida iliyopatikana", tzs(a.profit), sgn(a.profit))}</div>` +
+      salesPanel(S.sales, true);
+  }
+  v.innerHTML = `<div class="seg">
+      <button data-g="buy" class="${S.seg === "buy" ? "on" : ""}">Zilizowekwa</button>
+      <button data-g="sell" class="${S.seg === "sell" ? "on" : ""}">Zilizouzwa</button></div>` + body;
+  v.onclick = e => {
+    const g = e.target.closest("[data-g]"); if (g) { S.seg = g.dataset.g; return render(); }
+    if (salesClick(e)) return;
+    delSale(e);
+  };
+}
+async function delSale(e){
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  const s = S.sales.find(x => x.id === b.dataset.del); if (!s) return;
+  if (!confirm("Futa mauzo haya? Bidhaa zitarudi kwenye stock ya ofisi.")) return;
+  try {
+    const w = writeBatch(db);
+    w.delete(doc(db, "sales", s.id));
+    if (hasStockDoc(s.officeId, s.productId)) w.update(doc(db, "stock", keyOf(s.officeId, s.productId)), { qty: increment(s.qty) });
+    const sc = S.scores.find(x => x.workerUid === s.workerUid);
+    if (S.goal && sc && sc.round === S.goal.round && s.round === S.goal.round && typeof s.profit === "number" && s.profit)
+      w.update(doc(db, "scores", sc.id), { profit: increment(-s.profit) });
+    await w.commit(); toast("Imefutwa");
+  } catch(err){ toast(errText(err)); }
+}
+
+/* ---- worker: sell ---- */
+function viewSell(v){
+  const oid = S.me.officeId;
+  if (!oid) { v.innerHTML = `<div class="empty">Bado hujapewa ofisi. Mwone boss.</div>`; return; }
+  const list = S.products.filter(p => p.officeId === oid && hasStockDoc(oid, p.id) && norm(p.name).includes(norm(S.q)));
+  v.innerHTML = notifyBar() + `<input class="search" id="q" placeholder="Tafuta bidhaa" value="${esc(S.q)}">` +
+    (list.length ? `<div class="grid">${list.map(p => { const n = stockQty(oid, p.id); return `
+      <button class="prod ${n ? "" : "out"}" data-p="${p.id}">${img(p.photo)}
+        <div class="in"><div class="nm">${esc(p.name)}</div><span class="tag">${tzs(p.sellPrice)}</span>
+        <div class="left">${n ? "Zimebaki: " + n : "Imeisha"}</div></div></button>`; }).join("")}</div>`
+     : `<div class="empty">${S.products.length ? "Hakuna bidhaa inayolingana kwenye ofisi yako." : "Boss bado hajaweka bidhaa."}</div>`);
+  bindNotify(v);
+  $("#q").oninput = e => { S.q = e.target.value; render(); };
+  v.onclick = e => {
+    const b = e.target.closest("[data-p]"); if (!b) return;
+    const p = prodById(b.dataset.p);
+    if (stockQty(oid, p.id) < 1) return toast("Imeisha kwenye ofisi yako.");
+    sellModal(p);
+  };
+}
+
+/* ---- worker: look up other offices ---- */
+function viewLookup(v){
+  const others = S.offices.filter(o => o.id !== S.me.officeId && (o.share === "office" || o.share === "products"));
+  if (!others.length) { v.innerHTML = `<div class="empty">Boss hajaruhusu kuona ofisi zingine.</div>`; return; }
+  if (!others.find(o => o.id === S.look.officeId)) S.look.officeId = others[0].id;
+  const o = others.find(x => x.id === S.look.officeId), oid = o.id, full = o.share === "products";
+  const list = full ? S.products.filter(p => p.officeId === oid && norm(p.name).includes(norm(S.look.q))) : [];
+  v.innerHTML = `<label class="field"><b>Chagua ofisi</b><select id="lo">
+      ${others.map(x => `<option value="${x.id}" ${x.id === oid ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>` +
+    (full ? `<input class="search" id="lq" placeholder="Andika jina la bidhaa" value="${esc(S.look.q)}">` +
+      (list.length ? list.map(p => { const n = stockQty(oid, p.id);
+        return `<div class="row">${img(p.photo, "ph")}<div class="grow"><div class="t">${esc(p.name)}</div>
+          <div class="s">${esc(o.name)}</div></div>
+          <span class="badge ${n > 0 ? "ok" : "no"}">${n > 0 ? "Ipo: " + n : "Imeisha"}</span></div>`; }).join("")
+        : `<div class="empty">Hakuna bidhaa inayolingana.</div>`)
+      : `<div class="empty">Boss ameruhusu kuona ofisi hii tu. Bidhaa zake hazionekani.</div>`);
+  $("#lo").onchange = e => { S.look.officeId = e.target.value; render(); };
+  const lq = $("#lq"); if (lq) lq.oninput = e => { S.look.q = e.target.value; render(); };
+}
+
+/* ---- worker: profile ---- */
+function viewProfile(v){
+  const mine = S.sales, t = stats(today(mine)), a = stats(mine);
+  v.innerHTML = notifyBar() + `<div class="row"><div class="grow"><div class="t" style="font-size:20px">${esc(S.me.name)}</div>
+      <div class="s">${esc(S.me.phone)} · Ofisi: ${esc(S.me.officeName || "-")}</div></div></div>
+    ${S.boss ? `<div class="row"><div class="grow"><div class="t">Boss: ${esc(S.boss.name)}</div><div class="s">${esc(S.boss.phone || "")}</div></div>${S.boss.phone ? telBtn(S.boss.phone) : ""}</div>` : ""}
+    <div class="stats">${stat("Mauzo ya leo", tzs(t.total))}${stat("Vitu vilivyouzwa leo", t.qty)}
+      ${stat("Mauzo yote", tzs(a.total))}${stat("Idadi ya mauzo", a.count)}</div>
+    <h2>Bidhaa nilizouza</h2>` +
+    salesPanel(mine, false);
+  bindNotify(v); v.onclick = e => { salesClick(e); };
+}
+
+/* ---------- zawadi (prize race) ---------- */
+let cupN = 0;
+function stageOf(p){
+  return p >= 100 ? ["🏆","Mshindi!","#ffd23d"] : p >= 90 ? ["🚀","Karibu sana, kimbiza!","#ff6a2e"]
+    : p >= 60 ? ["🔥","Anachoma moto","#ff9d2e"] : p >= 30 ? ["⚡","Anapanda kasi","#37b57f"]
+    : p > 0 ? ["🌱","Ameanza","#4db6cc"] : ["💤","Bado kuanza","#8aa5ad"];
+}
+function cup(p, mini){
+  const id = "cp" + (++cupN), col = stageOf(p)[2], pc = Math.min(100, Math.max(0, p)), y = 80 - 70 * pc / 100 - 5;
+  const BOWL = "M20 10 H80 V45 C80 68 66 80 50 80 C34 80 20 68 20 45 Z";
+  const WAVE = "M0 6 Q12.5 0 25 6 T50 6 T75 6 T100 6 T125 6 T150 6 T175 6 T200 6 V120 H0 Z";
+  const star = (x, y, d) => `<g transform="translate(${x} ${y})"><path class="spk" style="animation-delay:${d}s" fill="${col}" d="M0 -7 L2 -2 7 0 2 2 0 7 -2 2 -7 0 -2 -2Z"/></g>`;
+  return `<svg class="cup ${mini ? "mini" : ""} ${p >= 100 ? "win" : p >= 90 ? "hot" : ""}" style="--gc:${col}" viewBox="-14 -6 128 126" aria-hidden="true">
+    <defs><clipPath id="${id}"><path d="${BOWL}"/></clipPath></defs>
+    <path d="M20 20 C2 20 2 52 24 56" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M80 20 C98 20 98 52 76 56" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+    <path d="${BOWL}" fill="var(--card)" stroke="${col}" stroke-width="4"/>
+    ${pc > 0 ? `<g clip-path="url(#${id})"><g class="liq" style="transform:translateY(${y}px)">
+      <g class="wv2"><path d="${WAVE}" fill="${col}" opacity=".45" transform="translate(0 -3)"/></g>
+      <g class="wv1"><path d="${WAVE}" fill="${col}"/></g></g></g>` : ""}
+    <rect x="45" y="80" width="10" height="20" fill="${col}"/><rect x="28" y="100" width="44" height="10" rx="4" fill="${col}"/>
+    ${p >= 60 ? star(-4, 10, 0) + star(92, 2, .5) + star(104, 60, 1) : ""}${p >= 90 ? star(50, -2, .3) + star(-8, 62, .8) : ""}
+    ${mini ? "" : `<text x="50" y="52" text-anchor="middle" font-size="20" font-weight="800" fill="var(--ink)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${Math.round(p)}%</text>`}
+  </svg>`;
+}
+function viewPrize(v){
+  const g = S.goal;
+  if (!g) {
+    v.innerHTML = isBoss()
+      ? `<div class="empty">Bado hujaweka zawadi.<br>Weka lengo la faida na zawadi, wafanyakazi wapambane!</div><button class="btn amber" id="gset">Weka zawadi</button>`
+      : `<div class="empty">Boss bado hajaweka zawadi. Subiri shindano lianze.</div>`;
+    if (isBoss()) $("#gset").onclick = () => goalModal();
+    return;
+  }
+  if (!g.enabled && !isBoss()) { v.innerHTML = `<div class="empty">Hakuna shindano la zawadi kwa sasa.</div>`; return; }
+  const t = g.target || 1;
+  const rows = S.scores.filter(x => x.round === g.round).map(x => ({ ...x, pct: x.profit / t * 100 })).sort((a, b) => b.pct - a.pct);
+  const lead = isBoss() ? rows[0] : rows.find(x => x.workerUid === S.uid);
+  const pct = lead ? lead.pct : 0, st = stageOf(pct);
+  v.innerHTML = (isBoss() ? `<div class="bar"><span>${g.enabled ? "✅ Zawadi imewashwa: wafanyakazi wanaiona" : "⛔ Zawadi imezimwa: wafanyakazi hawaioni"}</span>
+      <button class="btn ${g.enabled ? "ghost" : "amber"} small" id="gtog">${g.enabled ? "Zima" : "Washa"}</button></div>` : "") + (g.winnerUid ? `<div class="win-banner">🏆 Mshindi: ${esc(g.winnerName)}${g.winnerOffice ? " · " + esc(g.winnerOffice) : ""}
+      <div style="font-weight:600;font-size:14px;margin-top:4px">Amepata: ${esc(g.prize)}</div></div>` : "") +
+    `<div class="card"><div class="s">Zawadi ya boss</div><div style="font-size:20px;font-weight:800">🎁 ${esc(g.prize)}</div>
+      <div class="s">Lengo: faida ya ${tzs(g.target)}. Wa kwanza kufikia 100% anashinda.</div></div>
+    <div class="cupw">${cup(pct)}</div><div class="stage">${st[0]} ${st[1]}</div>
+    <div class="s" style="text-align:center">${isBoss() ? (lead ? "Anayeongoza: " + esc(lead.workerName) : "Bado hakuna mauzo")
+      : lead ? "Faida yako: " + tzs(lead.profit) + " kati ya " + tzs(g.target) : "Bado hujaanza. Uza upande kikombe!"}</div>
+    ${isBoss() ? `<button class="btn ghost" id="gedit" style="margin-top:14px">Hariri zawadi / anza upya</button>` : ""}
+    <h2>Mbio za wafanyakazi</h2>` +
+    (rows.length ? rows.map((r, i) => `<div class="row">${cup(r.pct, true)}<div class="grow">
+        <div class="t">${r.workerUid === g.winnerUid ? "🏆" : "#" + (i + 1)} ${esc(r.workerName)}${r.workerUid === S.uid ? " (wewe)" : ""}</div>
+        <div class="s">${esc(r.officeName || "")}${isBoss() || r.workerUid === S.uid ? " · " + tzs(r.profit) : ""}</div></div>
+        <span class="tag">${Math.round(r.pct)}%</span></div>`).join("") : `<div class="empty">Hakuna aliyeuza bado. Wa kwanza kuuza anaanza mbio!</div>`);
+  const ge = $("#gedit"); if (ge) ge.onclick = () => goalModal(g);
+  const gt = $("#gtog"); if (gt) gt.onclick = async () => { try { await updateDoc(doc(db, "goals", g.id), { enabled: !g.enabled }); } catch(e){ toast(errText(e)); } };
+}
+function goalModal(g){
+  openModal(`<h3>${g ? "Zawadi na lengo" : "Weka zawadi"}</h3>
+    <label class="field"><b>Zawadi (mfano: Simu, au Pesa taslimu 50,000)</b><input id="pz" maxlength="80" value="${g ? esc(g.prize) : ""}"></label>
+    <label class="field"><b>Lengo la faida (TSh) = 100%</b><input id="tg" type="number" inputmode="numeric" min="1" value="${g ? g.target : ""}"></label>
+    <div class="s">Mfanyakazi wa kwanza kufikia faida hii anashinda. Wote na boss wataarifiwa kwa mlio.</div>
+    <div class="err" id="e"></div>
+    <button class="btn amber" id="ok">${g ? "Hifadhi mabadiliko" : "Anzisha shindano"}</button>
+    ${g ? `<button class="btn ghost" id="rs" style="margin-top:10px">Anza shindano jipya (kila mtu anaanza sifuri)</button>` : ""}
+    <button class="link" id="x" style="margin-top:6px">Funga</button>`);
+  $("#x").onclick = closeModal;
+  const save = async fresh => {
+    const prize = $("#pz").value.trim(), target = Number($("#tg").value);
+    if (prize.length < 2) return ($("#e").textContent = "Andika zawadi.");
+    if (!(target > 0)) return ($("#e").textContent = "Weka lengo la faida.");
+    $("#ok").disabled = true;
+    try {
+      const keep = g && !fresh;
+      const b = writeBatch(db);
+      b.set(doc(db, "goals", S.uid), { bossId: S.uid, enabled: g ? !!g.enabled : false, prize, target, round: keep ? g.round : (g ? g.round + 1 : 1),
+        winnerUid: keep ? (g.winnerUid || "") : "", winnerName: keep ? (g.winnerName || "") : "",
+        winnerOffice: keep ? (g.winnerOffice || "") : "", winnerAt: keep ? (g.winnerAt || null) : null });
+      await b.commit(); closeModal(); toast("Imehifadhiwa");
+    } catch(e){ $("#e").textContent = errText(e); $("#ok").disabled = false; }
+  };
+  $("#ok").onclick = () => save(false);
+  if (g) $("#rs").onclick = () => { if (confirm("Anza shindano jipya? Mshindi wa sasa na alama zote zitaanza upya.")) save(true); };
+}
+
+/* ---------- modals ---------- */
+function openModal(html){ const m = $("#modal"); m.innerHTML = `<div class="sheet">${html}</div>`; m.classList.remove("hide");
+  m.onclick = e => { if (e.target === m) closeModal(); }; }
+function closeModal(){ const m = $("#modal"); m.classList.add("hide"); m.innerHTML = ""; m.onclick = null; }
+
+function sellModal(p){
+  const oid = S.me.officeId, max = stockQty(oid, p.id);
+  let qty = 1;
+  openModal(`${img(p.photo, "preview")}<h3>${esc(p.name)}</h3>
+    <div style="text-align:center"><span class="tag">${tzs(p.sellPrice)}</span><div class="s" style="margin-top:6px">Zimebaki: ${max}</div></div>
+    <div class="qty"><button id="m">−</button><span id="n">1</span><button id="pl">+</button></div>
+    <div style="text-align:center;font-size:20px;font-weight:800;margin-bottom:14px" id="tot"></div>
+    <div class="err" id="e"></div>
+    <button class="btn amber" id="ok">Rekodi mauzo</button>
+    <button class="link" id="x" style="margin-top:6px">Funga</button>`);
+  const upd = () => { $("#n").textContent = qty; $("#tot").textContent = "Jumla: " + tzs(qty * p.sellPrice); };
+  upd();
+  $("#m").onclick = () => { qty = Math.max(1, qty - 1); upd(); };
+  $("#pl").onclick = () => { qty = Math.min(max, qty + 1); upd(); };
+  $("#x").onclick = closeModal;
+  $("#ok").onclick = async () => {
+    if (!navigator.onLine) { $("#e").textContent = "Hakuna mtandao. Washa data kisha ujaribu tena."; return; }
+    const have = stockQty(oid, p.id);
+    if (qty > have) { $("#e").textContent = "Zimebaki " + have + " tu."; return; }
+    $("#ok").disabled = true;
+    try {
+      const off = S.offices.find(o => o.id === oid);
+      const saleRef = doc(collection(db, "sales")), b = writeBatch(db);
+      const g = S.goal && S.goal.enabled ? S.goal : null;
+      const hasP = typeof p.unitProfit === "number", saleProfit = hasP ? Math.round(p.unitProfit * qty) : 0;
+      b.set(saleRef, { productId: p.id, productName: p.name, qty, price: p.sellPrice, total: qty * p.sellPrice,
+        profit: hasP ? saleProfit : null, round: g ? g.round : null,
+        workerUid: S.uid, workerName: S.me.name, officeId: oid, officeName: off?.name || S.me.officeName || "",
+        bossId: S.me.bossId, createdAt: serverTimestamp() });
+      b.update(doc(db, "stock", keyOf(oid, p.id)), { qty: increment(-qty), lastSaleId: saleRef.id });
+      let total = 0;
+      if (g) {
+        const cur = S.scores.find(x => x.workerUid === S.uid), same = !!cur && cur.round === g.round;
+        total = (same ? cur.profit : 0) + saleProfit;
+        b.set(doc(db, "scores", S.uid), { bossId: S.me.bossId, workerUid: S.uid, workerName: S.me.name, officeName: off?.name || "",
+          round: g.round, profit: same ? increment(saleProfit) : saleProfit, updatedAt: serverTimestamp() }, { merge: true });
+      }
+      await b.commit();
+      closeModal(); toast("Mauzo yamerekodiwa");
+      if (g && !g.winnerUid && g.target > 0 && total >= g.target) {
+        try { await updateDoc(doc(db, "goals", g.id), { winnerUid: S.uid, winnerName: S.me.name, winnerOffice: off?.name || "", winnerAt: serverTimestamp() }); } catch {}
+      }
+    } catch(e){ $("#e").textContent = errText(e); $("#ok").disabled = false; }
+  };
+}
+
+function productModal(p){
+  const edit = !!p; let photo = null, pct = null;
+  const lb = edit ? S.purchases.find(x => x.productId === p.id) : null;
+  const myOff = edit ? S.offices.find(o => o.id === p.officeId) : null;
+  const targets = edit ? S.offices.filter(o => o.id !== p.officeId) : S.offices;
+  const offRows = targets.map(o => `<div class="orow"><label class="check"><input type="checkbox" class="oc" value="${o.id}"> ${esc(o.name)}</label>
+      <input class="oq" data-o="${o.id}" type="number" inputmode="numeric" min="0" placeholder="Idadi" disabled></div>`).join("");
+  openModal(`<h3>${edit ? "Hariri bidhaa" : "Bidhaa mpya"}</h3>
+    ${edit && p.photo ? `<img class="preview" id="pv" alt="" src="${esc(p.photo)}">` : `<img class="preview" id="pv" alt="" style="visibility:hidden">`}
+    <div class="two">
+      <button class="btn ghost" id="cam">Piga picha</button>
+      <button class="btn ghost" id="gal">Chagua picha</button>
+    </div>
+    <input type="file" id="fCam" accept="image/*" capture="environment" class="hide">
+    <input type="file" id="fGal" accept="image/*" class="hide">
+    <label class="field"><b>Jina la bidhaa</b><input id="nm" maxlength="60" value="${edit ? esc(p.name) : ""}"></label>
+    ${edit ? `<label class="field"><b>Idadi ya kuongeza ofisi ya ${esc(myOff?.name || "")} (sasa: ${stockQty(p.officeId, p.id)})</b><input id="myq" type="number" inputmode="numeric" min="0"></label>
+      <div class="s" style="margin-bottom:12px">Mabadiliko ya bidhaa hii yanaathiri ofisi hii tu.</div>` : ""}
+    ${targets.length ? `<div class="s" style="margin-bottom:8px;font-weight:600">${edit ? "Nakili bidhaa hii kwenye ofisi nyingine (kila ofisi inapata nakala yake)" : "Weka tiki ofisi zitakazopata bidhaa hii. Kila ofisi inapata picha, bei na stock yake yenyewe."}</div>
+      <button type="button" class="link" id="all" style="padding:0 0 8px">Chagua zote / Ondoa zote</button>${offRows}
+      <div class="s" style="margin-bottom:12px">Andika idadi ya kuanzia kwa kila ofisi uliyoweka tiki.</div>`
+      : (edit ? "" : `<div class="empty">Bado hakuna ofisi. Tengeneza ofisi kwanza (tab ya Ofisi).</div>`)}
+    <label class="field"><b>Bei ya kununulia (kipande 1)</b><input id="bp" type="number" inputmode="numeric" min="0" value="${lb ? lb.buyPrice : ""}"></label>
+    <div class="s" style="margin-bottom:6px">Asilimia ya faida</div>
+    <div class="chips">${[30,50,75,100].map(n => `<button type="button" class="chip" data-pct="${n}">${n}%</button>`).join("")}</div>
+    <label class="field"><b>Bei ya kuuzia</b><input id="sp" type="number" inputmode="numeric" min="0" value="${edit ? p.sellPrice : ""}"></label>
+    <div class="s" id="gain" style="margin:-6px 0 12px"></div>
+    <div class="err" id="e"></div>
+    <button class="btn amber" id="save">Hifadhi</button>
+    ${edit ? `<button class="btn danger" id="del" style="margin-top:10px">Futa bidhaa (ofisi hii tu)</button>` : ""}
+    <button class="link" id="x" style="margin-top:6px">Funga</button>`);
+
+  const qEl = id => document.querySelector('.oq[data-o="' + id + '"]');
+  document.querySelectorAll(".oc").forEach(c => c.onchange = () => { const q = qEl(c.value); q.disabled = !c.checked; if (!c.checked) q.value = ""; });
+  const all = $("#all");
+  if (all) all.onclick = () => {
+    const cs = [...document.querySelectorAll(".oc")], on = cs.some(c => !c.checked);
+    cs.forEach(c => { c.checked = on; c.onchange(); });
+  };
+  const gainTxt = () => {
+    const bp = Number($("#bp").value), sp = Number($("#sp").value);
+    $("#gain").textContent = bp > 0 && sp > 0 ? `Faida kwa kipande: ${tzs(sp - bp)} (${Math.round((sp - bp) / bp * 100)}%)` : "";
+  };
+  const calc = () => { const bp = Number($("#bp").value); if (pct && bp > 0) $("#sp").value = Math.round(bp * (1 + pct / 100)); gainTxt(); };
+  document.querySelectorAll(".chip").forEach(c => c.onclick = () => {
+    pct = Number(c.dataset.pct);
+    document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
+    if (!(Number($("#bp").value) > 0)) $("#e").textContent = "Weka bei ya kununulia kwanza.";
+    else { $("#e").textContent = ""; calc(); }
+  });
+  $("#bp").oninput = calc;
+  $("#sp").oninput = () => { pct = null; document.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); gainTxt(); };
+  gainTxt();
+
+  const pick = async f => { if (!f) return; photo = await compress(f); const pv = $("#pv"); pv.src = photo; pv.style.visibility = "visible"; };
+  $("#cam").onclick = () => $("#fCam").click(); $("#gal").onclick = () => $("#fGal").click();
+  $("#fCam").onchange = e => pick(e.target.files[0]); $("#fGal").onchange = e => pick(e.target.files[0]);
+  $("#x").onclick = closeModal;
+
+  $("#save").onclick = async () => {
+    const name = $("#nm").value.trim(), bp = Number($("#bp").value), sp = Number($("#sp").value);
+    const err = m => { $("#e").textContent = m; };
+    const sel = [...document.querySelectorAll(".oc")].filter(c => c.checked).map(c => c.value);
+    const qtys = {}; sel.forEach(id => { const v = qEl(id).value; qtys[id] = v === "" ? 0 : Number(v); });
+    const myQty = edit ? ($("#myq").value === "" ? 0 : Number($("#myq").value)) : 0;
+    if (!edit && !photo) return err("Piga au chagua picha ya bidhaa.");
+    if (name.length < 2) return err("Andika jina la bidhaa.");
+    if ($("#sp").value === "" || !(sp >= 0)) return err("Weka bei ya kuuzia au chagua asilimia.");
+    if (!edit && !S.offices.length) return err("Tengeneza ofisi kwanza (tab ya Ofisi).");
+    if (!edit && !sel.length) return err("Weka tiki kwenye ofisi angalau moja.");
+    if (!Number.isInteger(myQty) || myQty < 0 || sel.some(id => !Number.isInteger(qtys[id]) || qtys[id] < 0)) return err("Idadi si sahihi.");
+    const anyQty = myQty > 0 || sel.some(id => qtys[id] > 0);
+    if (anyQty && ($("#bp").value === "" || !(bp >= 0))) return err("Weka bei ya kununulia.");
+    if (anyQty && sp < bp && !confirm("Bei ya kuuzia ni ndogo kuliko ya kununulia. Utapata hasara. Endelea?")) return;
+    $("#save").disabled = true; $("#save").textContent = "Inahifadhi...";
+    try {
+      const BID = S.me.bossId, b = writeBatch(db), pic = photo || (edit ? p.photo : null);
+      const jobs = [];
+      if (edit) jobs.push({ pid: p.id, off: myOff, qty: myQty, edit: true });
+      sel.forEach(id => jobs.push({ pid: doc(collection(db, "products")).id, off: S.offices.find(o => o.id === id), qty: qtys[id] }));
+      for (const j of jobs) {
+        const a = S.agg[j.pid] || { qty: 0, spent: 0 }, tq = a.qty + j.qty;
+        const cost = tq > 0 ? (a.spent + bp * j.qty) / tq : (bp > 0 ? bp : null);
+        const unitProfit = cost == null ? 0 : Math.round(sp - cost);
+        if (j.edit) b.update(doc(db, "products", j.pid), { name, sellPrice: sp, unitProfit, ...(photo ? { photo } : {}) });
+        else b.set(doc(db, "products", j.pid), { name, sellPrice: sp, unitProfit, photo: pic, officeId: j.off.id, officeName: j.off.name,
+          bossId: BID, createdBy: S.uid, createdAt: serverTimestamp() });
+        b.set(doc(db, "stock", keyOf(j.off.id, j.pid)), { officeId: j.off.id, officeName: j.off.name, productId: j.pid, bossId: BID, qty: increment(j.qty) }, { merge: true });
+        if (j.qty > 0) b.set(doc(collection(db, "purchases")), { productId: j.pid, productName: name, officeId: j.off.id, officeName: j.off.name,
+          qty: j.qty, buyPrice: bp, sellPrice: sp, markup: pct, bossId: BID, by: S.uid, createdAt: serverTimestamp() });
+      }
+      await b.commit();
+      closeModal(); toast("Imehifadhiwa");
+    } catch(e){ err(errText(e)); $("#save").disabled = false; $("#save").textContent = "Hifadhi"; }
+  };
+  if (edit) $("#del").onclick = async () => {
+    if (!confirm("Futa bidhaa hii kwenye ofisi hii? Ofisi zingine hazibadiliki. Historia ya manunuzi na mauzo itabaki.")) return;
+    try {
+      const b = writeBatch(db); b.delete(doc(db, "products", p.id)); b.delete(doc(db, "stock", keyOf(p.officeId, p.id)));
+      await b.commit(); closeModal(); toast("Imefutwa");
+    } catch(e){ $("#e").textContent = errText(e); }
+  };
+}
+
+function officeFormModal(o){
+  openModal(`<h3>${o ? "Badili jina la ofisi" : "Ofisi mpya"}</h3>
+    <label class="field"><b>Jina la ofisi</b><input id="on" maxlength="40" value="${o ? esc(o.name) : ""}"></label>
+    <div class="err" id="e"></div>
+    <button class="btn amber" id="ok">Hifadhi</button>
+    <button class="link" id="x" style="margin-top:6px">Funga</button>`);
+  $("#x").onclick = closeModal;
+  $("#ok").onclick = async () => {
+    const name = $("#on").value.trim();
+    if (name.length < 2) return ($("#e").textContent = "Andika jina la ofisi.");
+    if (S.offices.some(x => norm(x.name) === norm(name) && x.id !== o?.id)) return ($("#e").textContent = "Jina hili la ofisi lipo tayari.");
+    $("#ok").disabled = true;
+    try {
+      if (o) { await updateDoc(doc(db, "offices", o.id), { name }); }
+      else await addDoc(collection(db, "offices"), { name, share: "none", bossId: S.me.bossId, createdAt: serverTimestamp() });
+      closeModal(); toast("Imehifadhiwa");
+    } catch(e){ $("#e").textContent = errText(e); $("#ok").disabled = false; }
+  };
+}
+
+function officeModal(o){
+  if (!o) return;
+  const rows = S.products.filter(p => p.officeId === o.id).map(p => {
+    const k = keyOf(o.id, p.id), b = S.bought[k] || 0, s = S.sold[k] || 0, left = stockQty(o.id, p.id);
+    return { p, b, s, left };
+  });
+  const staff = S.users.filter(u => u.role === "worker" && u.officeId === o.id && u.status === "active");
+  const st = stats(S.sales.filter(s => s.officeId === o.id));
+  openModal(`<h3>${esc(o.name)}</h3>
+    <div class="s" style="margin-bottom:12px">Wafanyakazi: ${staff.length ? staff.map(u => esc(u.name)).join(", ") : "hakuna bado"}</div>
+    <div class="stats">${stat("Mauzo yote", tzs(st.total))}${stat("Faida iliyopatikana", tzs(st.profit), sgn(st.profit))}</div>
+    <h2>Taarifa ya bidhaa</h2>` +
+    (rows.length ? rows.map(r => `<div class="row">${img(r.p.photo, "ph")}<div class="grow"><div class="t">${esc(r.p.name)}</div>
+      <div class="mini"><div><b>${r.b}</b>Zilizowekwa</div><div><b>${r.s}</b>Zilizouzwa</div><div><b class="${r.left ? "" : "neg"}">${r.left}</b>Zilizobaki</div></div></div></div>`).join("")
+      : `<div class="empty">Hakuna bidhaa kwenye ofisi hii bado.</div>`) +
+    `<div class="actions" style="margin-top:12px"><button class="btn ghost small" id="rn">Badili jina</button>
+      <button class="btn danger small" id="dl">Futa ofisi</button></div>
+    <button class="btn ghost" id="x" style="margin-top:12px">Funga</button>`);
+  $("#x").onclick = closeModal;
+  $("#rn").onclick = () => officeFormModal(o);
+  $("#dl").onclick = async () => {
+    if (S.users.some(u => u.officeId === o.id && u.status === "active")) return toast("Ondoa wafanyakazi kwenye ofisi hii kwanza (Watu, Badili ofisi).");
+    if (!confirm("Futa ofisi hii na stock yake? Historia ya mauzo itabaki.")) return;
+    try {
+      const b = writeBatch(db); b.delete(doc(db, "offices", o.id));
+      S.stock.filter(x => x.officeId === o.id).forEach(x => b.delete(doc(db, "stock", x.id)));
+      S.products.filter(p => p.officeId === o.id).forEach(p => b.delete(doc(db, "products", p.id)));
+      await b.commit(); closeModal(); toast("Imefutwa");
+    } catch(e){ toast(errText(e)); }
+  };
+}
+
+function assignModal(u){
+  openModal(`<h3>${esc(u.name)}</h3><div class="s" style="margin-bottom:12px">${esc(u.phone)}</div>
+    <label class="field"><b>Ofisi atakayofanyia kazi</b><select id="of">
+      <option value="">Chagua ofisi</option>
+      ${S.offices.map(o => `<option value="${o.id}" ${o.id === u.officeId ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select></label>
+    <div class="err" id="e">${S.offices.length ? "" : "Tengeneza ofisi kwanza (tab ya Ofisi)."}</div>
+    <button class="btn amber" id="ok">Hifadhi na uruhusu</button>
+    <button class="link" id="x" style="margin-top:6px">Funga</button>`);
+  $("#x").onclick = closeModal;
+  $("#ok").onclick = async () => {
+    const off = S.offices.find(o => o.id === $("#of").value);
+    if (!off) return ($("#e").textContent = "Chagua ofisi.");
+    $("#ok").disabled = true;
+    try { await updateDoc(doc(db, "users", u.id), { status: "active", officeId: off.id, officeName: off.name }); closeModal(); toast("Imehifadhiwa"); }
+    catch(e){ $("#e").textContent = errText(e); $("#ok").disabled = false; }
+  };
+}
+
+function workerModal(u){
+  const list = S.sales.filter(s => s.workerUid === u.id), t = stats(today(list)), a = stats(list);
+  openModal(`<h3>${esc(u.name)}</h3><div class="s" style="margin-bottom:12px">${esc(u.phone)} · ${esc(u.officeName || "haijapewa ofisi")}</div>
+    <div class="stats">${stat("Mauzo ya leo", tzs(t.total))}${stat("Faida ya leo", tzs(t.profit), sgn(t.profit))}
+      ${stat("Mauzo yote", tzs(a.total))}${stat("Faida iliyopatikana", tzs(a.profit), sgn(a.profit))}</div>
+    <h2>Bidhaa alizouza</h2>
+    ${list.length ? list.slice(0, 100).map(s => saleRow(s, false, false)).join("") : `<div class="empty">Bado hajauza kitu.</div>`}
+    <button class="btn ghost" id="x" style="margin-top:10px">Funga</button>`);
+  $("#x").onclick = closeModal;
+}
+</script>
+</body>
+</html>
